@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Procedure - HeartSync</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .step-card {
+            border-left: 4px solid var(--glass-border);
+            padding-left: 1.5rem;
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .step-card::before {
+            content: '';
+            position: absolute;
+            left: -11px;
+            top: 0;
+            width: 18px;
+            height: 18px;
+            background: var(--bg-dark);
+            border: 4px solid var(--text-muted);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .step-card.active {
+            border-left-color: var(--primary);
+        }
+
+        .step-card.active::before {
+            border-color: var(--primary);
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .step-card.completed {
+            border-left-color: var(--success);
+        }
+
+        .step-card.completed::before {
+            border-color: var(--success);
+            background: var(--success);
+        }
+
+        .time-slot {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-slot:hover {
+            border-color: var(--primary);
+            background: rgba(79, 172, 254, 0.1);
+        }
+
+        .time-slot.selected {
+            background: var(--primary);
+            color: black;
+            border-color: var(--primary);
+            font-weight: bold;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-container {
+            background: var(--bg-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.35s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            background: var(--bg-dark);
+            z-index: 10;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .guide-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .guide-section h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .guide-section h3 .icon-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .guide-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 0.6rem 0;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .guide-item i {
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        .guide-item strong {
+            color: var(--text-main);
+        }
+
+        .timeline-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-time {
+            min-width: 90px;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .reminder-panel {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.08), rgba(112, 40, 228, 0.08));
+            border: 1px solid rgba(79, 172, 254, 0.25);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .reminder-options {
+            display: flex;
+            gap: 0.75rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .reminder-option {
+            padding: 0.6rem 1.2rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .reminder-option:hover {
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .reminder-option.selected {
+            background: rgba(79, 172, 254, 0.15);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .method-toggle {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .method-btn {
+            flex: 1;
+            padding: 0.6rem;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .method-btn.active {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        .reminder-input-group {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .reminder-input-group input {
+            flex: 1;
+        }
+
+        .reminder-success {
+            display: none;
+            padding: 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 10px;
+            color: var(--success);
+            text-align: center;
+            margin-top: 1rem;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .address-card {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 0.75rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .address-card .map-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="glass-header">
+        <div class="container"
+            style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem;">
+            <a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+                <i class="fa-solid fa-heart-pulse" style="font-size: 1.5rem; color: var(--primary);"></i>
+                <h3 style="margin:0; color: white;">My Care Portal</h3>
+            </a>
+            <div>
+                <span class="badge"
+                    style="background: var(--glass-bg); padding: 5px 10px; border-radius: 20px; font-size: 0.8rem;">Patient
+                    ID: #8392-A</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="padding-top: 2rem;">
+
+        <div class="glass-panel"
+            style="padding: 2rem; margin-bottom: 2rem; background: linear-gradient(to right, rgba(79, 172, 254, 0.1), transparent);">
+            <h1 style="font-size: 2rem;">Welcome, Alex</h1>
+            <p>Procedure: <strong style="color:white;">Atrial Fibrillation Ablation</strong></p>
+            <p>Physician: <strong style="color:white;">Dr. Sarah Chen</strong></p>
+        </div>
+
+        <div class="grid grid-2" style="grid-template-columns: 2fr 1fr; align-items: start;">
+
+            <!-- Main Workflow -->
+            <div class="glass-panel" style="padding: 2rem;">
+                <h2>Your Journey</h2>
+
+                <!-- Step 1: Booking -->
+                <div class="step-card active" id="step1">
+                    <h3>1. Schedule Procedure</h3>
+                    <p>Select a date and time that works for you based on Dr. Chen's availability.</p>
+
+                    <div id="bookingUI">
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display:block; margin-bottom:0.5rem; font-size:0.9rem;">Select Date</label>
+                            <input type="date" id="datePicker" style="width: auto;" min="2026-02-02">
+                        </div>
+                        <div id="timeSlots" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem;">
+                            <!-- Slots injected here -->
+                            <div style="color: var(--text-muted); font-style: italic;">Select a date to see times</div>
+                        </div>
+                        <button class="btn btn-primary" id="confirmBookingBtn" disabled
+                            onclick="confirmBooking()">Confirm Schedule</button>
+                    </div>
+
+                    <div id="bookingResult"
+                        style="display: none; padding: 1rem; background: rgba(16, 185, 129, 0.1); border-radius: 8px; border: 1px solid var(--success);">
+                        <i class="fa-solid fa-check-circle" style="color: var(--success);"></i>
+                        <strong>Scheduled for: <span id="bookedDate"></span> at <span id="bookedTime"></span></strong>
+                    </div>
+                </div>
+
+                <!-- Step 2: Consent -->
+                <div class="step-card" id="step2">
+                    <h3>2. E-Consent</h3>
+                    <div class="content" style="opacity: 0.5; pointer-events: none;">
+                        <p>Please review and sign the informed consent form for your procedure.</p>
+                        <a href="consent.html?from=patient" class="btn btn-secondary"
+                            style="text-decoration: none;">Review
+                            Document</a>
+                    </div>
+                </div>
+
+                <!-- Step 3: Preparation -->
+                <div class="step-card" id="step3">
+                    <h3>3. Pre-Procedure Instructions</h3>
+                    <div class="content" style="opacity: 0.5; pointer-events: none;">
+                        <p>Important guidelines for the days leading up to your visit.</p>
+                        <ul style="list-style: none; padding: 0; margin-bottom: 1rem;">
+                            <li style="margin-bottom: 0.5rem;"><i class="fa-solid fa-pills"
+                                    style="color: var(--warning); margin-right: 10px;"></i> Medication Holds</li>
+                            <li style="margin-bottom: 0.5rem;"><i class="fa-solid fa-utensils"
+                                    style="color: var(--danger); margin-right: 10px;"></i> Fasting Instructions</li>
+                            <li><i class="fa-solid fa-car" style="color: var(--primary); margin-right: 10px;"></i>
+                                Arrival & Parking</li>
+                        </ul>
+                        <button class="btn btn-secondary" onclick="viewInstructions()">View Full Guide</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Sidebar Info -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div class="glass-panel" style="padding: 1.5rem;">
+                    <h3><i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> Need Help?</h3>
+                    <p style="font-size: 0.9rem;">Our AI assistant is available 24/7. For urgent clinical matters, call
+                        the clinic.</p>
+                    <button class="btn btn-secondary" style="width: 100%; font-size: 0.9rem;">Call Clinic</button>
+                </div>
+
+                <div class="glass-panel" style="padding: 1.5rem;">
+                    <h3>Important Documents</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem;">
+                        <a href="https://www.mayoclinic.org/tests-procedures/cardiac-ablation/about/pac-20384993"
+                            target="_blank"
+                            style="color: var(--text-main); text-decoration: none; font-size: 0.9rem; padding: 0.5rem; background: rgba(255,255,255,0.05); border-radius: 6px; display: block;">
+                            <i class="fa-solid fa-file-pdf" style="color: var(--danger); margin-right: 8px;"></i>
+                            Patient Guide - Mayo Clinic
+                        </a>
+                        <a href="https://medlineplus.gov/ency/article/007368.htm" target="_blank"
+                            style="color: var(--text-main); text-decoration: none; font-size: 0.9rem; padding: 0.5rem; background: rgba(255,255,255,0.05); border-radius: 6px; display: block;">
+                            <i class="fa-solid fa-file-pdf" style="color: var(--danger); margin-right: 8px;"></i>
+                            Procedure Info - MedlinePlus (NIH)
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Pre-Procedure Full Guide Modal -->
+    <div class="modal-overlay" id="guideModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 style="margin: 0; font-size: 1.3rem;"><i class="fa-solid fa-clipboard-list"
+                        style="color: var(--primary); margin-right: 10px;"></i> Pre-Procedure Guide</h2>
+                <button class="modal-close" onclick="closeGuideModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+
+                <!-- Medication Holds -->
+                <div class="guide-section">
+                    <h3><span class="icon-circle" style="background: rgba(245,158,11,0.2); color: var(--warning);"><i
+                                class="fa-solid fa-pills"></i></span> Medication Holds</h3>
+                    <div class="guide-item"><i class="fa-solid fa-circle-exclamation" style="color: var(--danger);"></i>
+                        <div><strong>Blood Thinners (Warfarin / Eliquis / Xarelto):</strong> Stop <strong>5
+                                days</strong> before your procedure. Your physician may prescribe a bridging medication.
+                        </div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-circle-exclamation"
+                            style="color: var(--warning);"></i>
+                        <div><strong>Metformin:</strong> Stop <strong>48 hours</strong> before procedure (contrast dye
+                            interaction).</div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-circle-info" style="color: var(--primary);"></i>
+                        <div><strong>Beta-Blockers / Rate Control Meds:</strong> Continue taking unless Dr. Chen
+                            instructs otherwise.</div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-circle-info" style="color: var(--primary);"></i>
+                        <div><strong>All Other Medications:</strong> Take as normal with a small sip of water on the
+                            morning of your procedure.</div>
+                    </div>
+                </div>
+
+                <!-- Fasting -->
+                <div class="guide-section">
+                    <h3><span class="icon-circle" style="background: rgba(239,68,68,0.2); color: var(--danger);"><i
+                                class="fa-solid fa-utensils"></i></span> Fasting Instructions</h3>
+                    <div class="guide-item"><i class="fa-solid fa-moon" style="color: var(--secondary);"></i>
+                        <div><strong>No solid food</strong> after <strong>midnight</strong> the night before your
+                            procedure.</div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-glass-water" style="color: var(--primary);"></i>
+                        <div><strong>Clear liquids only</strong> (water, apple juice, black coffee) up to <strong>4
+                                hours</strong> before arrival.</div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-ban" style="color: var(--danger);"></i>
+                        <div><strong>No alcohol</strong> for 24 hours before and after the procedure.</div>
+                    </div>
+                </div>
+
+                <!-- Arrival & Directions -->
+                <div class="guide-section">
+                    <h3><span class="icon-circle" style="background: rgba(79,172,254,0.2); color: var(--primary);"><i
+                                class="fa-solid fa-car"></i></span> Arrival & Directions</h3>
+                    <div class="guide-item"><i class="fa-solid fa-clock" style="color: var(--primary);"></i>
+                        <div><strong>Arrive 1 hour early</strong> for registration, vitals, and IV access.</div>
+                    </div>
+                    <div class="address-card">
+                        <div class="map-icon"><i class="fa-solid fa-location-dot"></i></div>
+                        <div>
+                            <strong style="color: white;">Cardiac Electrophysiology Lab</strong><br>
+                            <span style="color: var(--text-muted); font-size: 0.9rem;">3rd Floor, Wing B &mdash; Room
+                                EP-302<br>123 University Ave, Heart Health Centre</span>
+                        </div>
+                    </div>
+                    <div class="guide-item" style="margin-top: 0.5rem;"><i class="fa-solid fa-square-parking"
+                            style="color: var(--success);"></i>
+                        <div><strong>Patient Parking:</strong> Use <strong>Lot P3</strong> (covered). Take the Green
+                            Elevator to Floor 3. Follow signs for &ldquo;EP Lab&rdquo;.</div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-wheelchair" style="color: var(--text-muted);"></i>
+                        <div><strong>Accessible Drop-off:</strong> Use the Main Entrance circle at Door A. Wheelchairs
+                            available at reception.</div>
+                    </div>
+                </div>
+
+                <!-- What to Bring -->
+                <div class="guide-section">
+                    <h3><span class="icon-circle" style="background: rgba(16,185,129,0.2); color: var(--success);"><i
+                                class="fa-solid fa-bag-shopping"></i></span> What to Bring</h3>
+                    <div class="guide-item"><i class="fa-solid fa-check" style="color: var(--success);"></i>
+                        <div>Government-issued <strong>photo ID</strong> and <strong>health card</strong></div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-check" style="color: var(--success);"></i>
+                        <div>List of <strong>current medications</strong> (names, dosages)</div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-check" style="color: var(--success);"></i>
+                        <div>Comfortable, <strong>loose-fitting clothing</strong> (no metal zippers)</div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-check" style="color: var(--success);"></i>
+                        <div>A <strong>responsible adult driver</strong> to take you home (you cannot drive for 24 hours
+                            post-procedure)</div>
+                    </div>
+                    <div class="guide-item"><i class="fa-solid fa-xmark" style="color: var(--danger);"></i>
+                        <div><strong>Leave at home:</strong> Jewelry, valuables, contact lenses</div>
+                    </div>
+                </div>
+
+                <!-- Day-Of Timeline -->
+                <div class="guide-section">
+                    <h3><span class="icon-circle" style="background: rgba(112,40,228,0.2); color: var(--secondary);"><i
+                                class="fa-solid fa-timeline"></i></span> Day-Of Timeline</h3>
+                    <div class="timeline-row"><span class="timeline-time">Arrival</span><span
+                            style="color: var(--text-muted);">Check in at Registration Desk 3B. Wristband &
+                            vitals.</span></div>
+                    <div class="timeline-row"><span class="timeline-time">+30 min</span><span
+                            style="color: var(--text-muted);">Pre-procedure prep: IV access, monitor hookup, nursing
+                            assessment.</span></div>
+                    <div class="timeline-row"><span class="timeline-time">+60 min</span><span
+                            style="color: var(--text-muted);">Procedure begins under sedation. Duration: 2&ndash;4
+                            hours.</span></div>
+                    <div class="timeline-row"><span class="timeline-time">Recovery</span><span
+                            style="color: var(--text-muted);">4&ndash;6 hours post-procedure observation. Bed rest,
+                            groin check.</span></div>
+                    <div class="timeline-row"><span class="timeline-time">Discharge</span><span
+                            style="color: var(--text-muted);">Home same day or next morning. Must have driver
+                            arranged.</span></div>
+                </div>
+
+                <!-- Reminder Setup -->
+                <div class="reminder-panel" id="reminderPanel">
+                    <h3 style="margin-bottom: 0.25rem;"><i class="fa-solid fa-bell"
+                            style="color: var(--primary); margin-right: 8px;"></i> Set Up Reminders</h3>
+                    <p style="font-size: 0.9rem;">We'll send you automatic reminders so you don't miss a step.</p>
+                    <div class="method-toggle">
+                        <button class="method-btn active" id="methodEmail" onclick="setReminderMethod('email')"><i
+                                class="fa-solid fa-envelope" style="margin-right: 6px;"></i>Email</button>
+                        <button class="method-btn" id="methodSMS" onclick="setReminderMethod('sms')"><i
+                                class="fa-solid fa-comment-sms" style="margin-right: 6px;"></i>Text (SMS)</button>
+                    </div>
+                    <div class="reminder-input-group" style="margin-bottom: 1rem;">
+                        <input type="email" id="reminderEmailInput" placeholder="your-email@example.com"
+                            style="border-radius: 10px;">
+                        <input type="tel" id="reminderPhoneInput" placeholder="(555) 123-4567"
+                            style="border-radius: 10px; display: none;">
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">When should we
+                        remind you?</p>
+                    <div class="reminder-options">
+                        <div class="reminder-option selected" onclick="toggleReminder(this)"><i
+                                class="fa-solid fa-calendar-day" style="margin-right: 6px;"></i>1 week before</div>
+                        <div class="reminder-option selected" onclick="toggleReminder(this)"><i
+                                class="fa-solid fa-calendar-days" style="margin-right: 6px;"></i>3 days before</div>
+                        <div class="reminder-option selected" onclick="toggleReminder(this)"><i
+                                class="fa-solid fa-clock" style="margin-right: 6px;"></i>Day before</div>
+                        <div class="reminder-option" onclick="toggleReminder(this)"><i class="fa-solid fa-sun"
+                                style="margin-right: 6px;"></i>Morning of</div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" id="sendReminderBtn"
+                        onclick="sendReminders()"><i class="fa-solid fa-paper-plane"></i> Schedule Reminders</button>
+                    <div class="reminder-success" id="reminderSuccess">
+                        <i class="fa-solid fa-circle-check"
+                            style="font-size: 1.5rem; margin-bottom: 0.5rem; display: block;"></i>
+                        <strong id="reminderSuccessMsg">Reminders scheduled!</strong>
+                        <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">You'll receive
+                            notifications before your procedure date.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let selectedTime = null;
+
+        // Date Picker Logic
+        const datePicker = document.getElementById('datePicker');
+
+        // Block off "today" + 2 days for realistic booking window
+        const minDate = new Date();
+        minDate.setDate(minDate.getDate() + 2);
+        datePicker.min = minDate.toISOString().split('T')[0];
+
+        datePicker.addEventListener('change', (e) => {
+            const date = e.target.value;
+            const slotsDiv = document.getElementById('timeSlots');
+            slotsDiv.innerHTML = '';
+            selectedTime = null;
+            document.getElementById('confirmBookingBtn').disabled = true;
+
+            // Fetch availability from local storage mock
+            const av = JSON.parse(localStorage.getItem('availability')) || {};
+
+            // If availability exists for this date (or simulate it if missing for demo)
+            // For demo purposes, we will just show slots if it's a weekday
+            const dayOfWeek = new Date(date).getDay();
+            if (dayOfWeek === 5 || dayOfWeek === 6) { // Sat/Sun
+                slotsDiv.innerHTML = '<span style="color:var(--danger)">No availability on weekends.</span>';
+                return;
+            }
+
+            const slots = av[date] || ['08:00 AM', '10:30 AM', '01:00 PM'];
+
+            slots.forEach(time => {
+                const el = document.createElement('div');
+                el.className = 'time-slot';
+                el.innerText = time;
+                el.onclick = () => {
+                    document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('selected'));
+                    el.classList.add('selected');
+                    selectedTime = time;
+                    document.getElementById('confirmBookingBtn').disabled = false;
+                };
+                slotsDiv.appendChild(el);
+            });
+        });
+
+        function confirmBooking() {
+            const date = document.getElementById('datePicker').value;
+            if (!date || !selectedTime) return;
+
+            // UI Update
+            const btn = document.getElementById('confirmBookingBtn');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
+
+            setTimeout(() => {
+                // Lock Step 1
+                document.getElementById('bookingUI').style.display = 'none';
+                document.getElementById('bookingResult').style.display = 'block';
+                document.getElementById('bookedDate').innerText = date;
+                document.getElementById('bookedTime').innerText = selectedTime;
+
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step1').classList.add('completed');
+
+                // Unlock Step 2
+                unlockStep('step2');
+            }, 1500);
+        }
+
+        function unlockStep(id) {
+            const el = document.getElementById(id);
+            el.classList.add('active');
+            el.querySelector('.content').style.opacity = '1';
+            el.querySelector('.content').style.pointerEvents = 'all';
+        }
+
+        function openConsent() {
+            // Simulate consent
+            const sign = confirm("By clicking OK, I consent to the Atrial Fibrillation Ablation procedure and acknowledge the risks discussed with my physician.");
+            if (sign) {
+                document.getElementById('step2').classList.remove('active');
+                document.getElementById('step2').classList.add('completed');
+                document.querySelector('#step2 button').innerText = "Consent Signed";
+                document.querySelector('#step2 button').className = "btn btn-secondary"; // disabled look
+                document.querySelector('#step2 button').disabled = true;
+
+                unlockStep('step3');
+            }
+        }
+
+        function viewInstructions() {
+            document.getElementById('guideModal').classList.add('visible');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGuideModal() {
+            document.getElementById('guideModal').classList.remove('visible');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('guideModal').addEventListener('click', function (e) {
+            if (e.target === this) closeGuideModal();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeGuideModal();
+        });
+
+        let reminderMethod = 'email';
+
+        function setReminderMethod(method) {
+            reminderMethod = method;
+            document.getElementById('methodEmail').classList.toggle('active', method === 'email');
+            document.getElementById('methodSMS').classList.toggle('active', method === 'sms');
+            document.getElementById('reminderEmailInput').style.display = method === 'email' ? '' : 'none';
+            document.getElementById('reminderPhoneInput').style.display = method === 'sms' ? '' : 'none';
+        }
+
+        function toggleReminder(el) {
+            el.classList.toggle('selected');
+        }
+
+        function sendReminders() {
+            const emailInput = document.getElementById('reminderEmailInput');
+            const phoneInput = document.getElementById('reminderPhoneInput');
+            const contact = reminderMethod === 'email' ? emailInput.value.trim() : phoneInput.value.trim();
+
+            if (!contact) {
+                const field = reminderMethod === 'email' ? emailInput : phoneInput;
+                field.style.borderColor = 'var(--danger)';
+                field.focus();
+                setTimeout(() => field.style.borderColor = '', 2000);
+                return;
+            }
+
+            const selected = document.querySelectorAll('.reminder-option.selected');
+            if (selected.length === 0) {
+                alert('Please select at least one reminder time.');
+                return;
+            }
+
+            const btn = document.getElementById('sendReminderBtn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.style.display = 'none';
+                const successDiv = document.getElementById('reminderSuccess');
+                successDiv.style.display = 'block';
+                const times = Array.from(selected).map(el => el.textContent.trim()).join(', ');
+                const methodLabel = reminderMethod === 'email' ? 'email to ' + contact : 'SMS to ' + contact;
+                document.getElementById('reminderSuccessMsg').innerHTML =
+                    'Reminders scheduled via <strong>' + methodLabel + '</strong><br><span style="font-size: 0.85rem;">' + times + '</span>';
+            }, 1200);
+        }
+
+        // Check if returning from consent flow
+        (function checkConsentReturn() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('consent') === 'complete') {
+                // Mark Step 1 as completed (booking)
+                document.getElementById('bookingUI').style.display = 'none';
+                document.getElementById('bookingResult').style.display = 'block';
+                document.getElementById('bookedDate').innerText = 'Pre-scheduled';
+                document.getElementById('bookedTime').innerText = '10:30 AM';
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step1').classList.add('completed');
+
+                // Mark Step 2 as completed (consent)
+                const step2 = document.getElementById('step2');
+                step2.classList.add('completed');
+                step2.querySelector('.content').style.opacity = '1';
+                step2.querySelector('.content').style.pointerEvents = 'all';
+                const consentLink = step2.querySelector('a.btn');
+                consentLink.textContent = '✓ Consent Signed';
+                consentLink.classList.remove('btn-secondary');
+                consentLink.style.background = 'rgba(16, 185, 129, 0.2)';
+                consentLink.style.border = '1px solid var(--success)';
+                consentLink.style.color = 'var(--success)';
+                consentLink.style.pointerEvents = 'none';
+
+                // Unlock Step 3 (pre-procedure instructions)
+                unlockStep('step3');
+
+                // Smooth scroll to step 3
+                setTimeout(() => {
+                    document.getElementById('step3').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 500);
+            }
+        })();
+
+    </script>
+</body>
+
+</html>

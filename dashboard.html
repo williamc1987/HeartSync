@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>HeartSync | Flow AI Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --bg-color: #f3f4f6;
+            --card-bg: #fff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #1a1a1a;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #001219;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .menu {
+            flex: 1;
+            padding: 1.5rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem;
+            color: #a0a0a0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: var(--primary);
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            height: var(--header-height);
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .breadcrumbs {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: #ddd;
+            border-radius: 50%;
+        }
+
+        .dashboard-content {
+            padding: 2rem;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 2.5fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #111;
+            margin-top: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .trend {
+            font-size: 0.8rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 8px;
+        }
+
+        .trend.up {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .schedule-grid {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+        }
+
+        .grid-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            text-align: left;
+            padding: 1rem 1.5rem;
+            background: #f9fafb;
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-confirmed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .status-action {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Real-time Feed */
+        .feed-panel {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 1.5rem;
+            height: fit-content;
+        }
+
+        .feed-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f3f4f6;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .feed-icon {
+            width: 32px;
+            height: 32px;
+            background: #e0f2fe;
+            color: #0284c7;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feed-content h4 {
+            margin: 0 0 4px 0;
+            font-size: 0.9rem;
+        }
+
+        .feed-content p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .feed-time {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .new-row {
+            animation: highlight 2s ease-out;
+        }
+
+        @keyframes highlight {
+            0% {
+                background: #e6fffa;
+            }
+
+            100% {
+                background: transparent;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="brand">
+            <i data-lucide="activity" style="margin-right: 10px;"></i> HeartSync Admin
+        </div>
+        <div class="menu">
+            <div class="menu-item active">
+                <i data-lucide="layout-dashboard" size="20"></i> Dashboard
+            </div>
+            <div class="menu-item">
+                <i data-lucide="calendar" size="20"></i> Master Schedule
+            </div>
+            <div class="menu-item">
+                <i data-lucide="users" size="20"></i> Patient List
+            </div>
+            <div class="menu-item">
+                <i data-lucide="file-text" size="20"></i> Referrals
+            </div>
+            <div class="menu-item">
+                <i data-lucide="settings" size="20"></i> Settings
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <div class="breadcrumbs">Home / Cardiology / <strong>Overview</strong></div>
+            <div class="user-profile">
+                <span>Admin User</span>
+                <div class="avatar"></div>
+            </div>
+        </div>
+
+        <div class="dashboard-content">
+            <!-- Left Column -->
+            <div class="left-col">
+                <div style="display: flex; gap: 1.5rem;">
+                    <div class="stat-card" style="flex: 1">
+                        <div>
+                            <div class="stat-label">Pending Approvals</div>
+                            <div class="stat-val">14</div>
+                        </div>
+                        <i data-lucide="clock" color="#f59e0b"></i>
+                    </div>
+                    <div class="stat-card" style="flex: 1">
+                        <div>
+                            <div class="stat-label">Confirmed Today</div>
+                            <div class="stat-val">28 <span class="trend up">+12%</span></div>
+                        </div>
+                        <i data-lucide="check-circle" color="#10b981"></i>
+                    </div>
+                    <div class="stat-card" style="flex: 1">
+                        <div>
+                            <div class="stat-label">Slot Utilization</div>
+                            <div class="stat-val">92%</div>
+                        </div>
+                        <i data-lucide="trending-up" color="#3b82f6"></i>
+                    </div>
+                </div>
+
+                <div class="schedule-grid">
+                    <div class="grid-header">
+                        <h3>Today's Procedures</h3>
+                        <button class="btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Export
+                            List</button>
+                    </div>
+                    <table class="table" id="schedTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Patient</th>
+                                <th>Procedure</th>
+                                <th>Status</th>
+                                <th>Prep Verification</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>08:00 AM</td>
+                                <td>Sarah Connor</td>
+                                <td>Catheter Ablation</td>
+                                <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                                <td>Verified (In-App)</td>
+                            </tr>
+                            <tr>
+                                <td>09:30 AM</td>
+                                <td>James Bond</td>
+                                <td>Pacemaker Check</td>
+                                <td><span class="status-badge status-confirmed">Checked In</span></td>
+                                <td>Verified (Manual)</td>
+                            </tr>
+                            <tr>
+                                <td>11:00 AM</td>
+                                <td>Bruce Wayne</td>
+                                <td>Cardioversion</td>
+                                <td><span class="status-badge status-pending">Pending Consent</span></td>
+                                <td>Not Verified</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="right-col">
+                <div class="feed-panel">
+                    <h3>Live Activity Feed</h3>
+                    <div id="feedList">
+                        <!-- Feed Items -->
+                        <div class="feed-item">
+                            <div class="feed-icon"><i data-lucide="smartphone"></i></div>
+                            <div class="feed-content">
+                                <h4>SMS Reminder Sent</h4>
+                                <p>To: Bruce Wayne (+1 555...)</p>
+                                <span class="feed-time">2 mins ago</span>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <div class="feed-icon" style="background: #dcfce7; color: #166534;"><i
+                                    data-lucide="user-check"></i></div>
+                            <div class="feed-content">
+                                <h4>New Booking</h4>
+                                <p>Sarah Connor (Self-Service)</p>
+                                <span class="feed-time">1 hour ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Simulate Real-time Updates
+        function addFeedItem(title, patient, icon, colorClass) {
+            const feedList = document.getElementById('feedList');
+            const div = document.createElement('div');
+            div.className = 'feed-item';
+            div.innerHTML = `
+                <div class="feed-icon" style="background: ${colorClass ? '#dcfce7' : '#e0f2fe'}; color: ${colorClass ? '#166534' : '#0284c7'};">
+                    <i data-lucide="${icon}"></i>
+                </div>
+                <div class="feed-content">
+                    <h4>${title}</h4>
+                    <p>${patient}</p>
+                    <span class="feed-time">Just now</span>
+                </div>
+            `;
+            feedList.prepend(div);
+            lucide.createIcons();
+        }
+
+        function addTableRow() {
+            const tbody = document.querySelector('#schedTable tbody');
+            const row = document.createElement('tr');
+            row.className = 'new-row';
+            row.innerHTML = `
+                <td>02:30 PM</td>
+                <td>William Chan</td>
+                <td>Cardioversion</td>
+                <td><span class="status-badge status-confirmed">Booked (AI)</span></td>
+                <td>Check Pending</td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        // Fake Listener for "Demo Magic"
+        // In a real presentation, you might have the patient demo running in another window.
+        // For this standalone, we will simulate a booking arriving after 10 seconds.
+        setTimeout(() => {
+            addFeedItem("New Appointment Booked", "William Chan (via App)", "calendar-check", true);
+            addTableRow();
+        }, 8000);
+
+    </script>
+</body>
+
+</html>

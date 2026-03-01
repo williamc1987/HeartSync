@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eConsent Console - HeartSync</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar {
+            width: 300px;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            height: calc(100vh - 73px);
+            /* Minus header height */
+            position: fixed;
+            top: 73px;
+            left: 0;
+        }
+
+        .main-content {
+            margin-left: 300px;
+            padding: 2rem;
+            height: calc(100vh - 73px);
+            overflow-y: auto;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .step-item.active {
+            background: var(--primary-dark);
+            /* Fallback */
+            background: linear-gradient(90deg, rgba(79, 172, 254, 0.2) 0%, transparent 100%);
+            border-left: 3px solid var(--primary);
+            color: white;
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .step-item.active .step-icon {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        .step-item.completed .step-icon {
+            background: var(--success);
+            color: white;
+        }
+
+        .doc-preview {
+            background: white;
+            color: #333;
+            padding: 3rem;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            min-height: 800px;
+            max-width: 800px;
+            margin: 0 auto;
+            font-family: 'Times New Roman', serif;
+            position: relative;
+        }
+
+        .doc-header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .signature-box {
+            border: 2px dashed #999;
+            background: #f9f9f9;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .signature-box:hover {
+            border-color: var(--secondary);
+            background: #f0f0ff;
+        }
+
+        .signature-box.signed {
+            border: 2px solid var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .sign-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .status-signed {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-uploaded {
+            background: rgba(79, 172, 254, 0.2);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        /* Provider Console View */
+        .console-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .console-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="glass-header">
+        <div class="container"
+            style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; max-width: 100%;">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <a href="index.html" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-file-signature" style="font-size: 1.5rem; color: var(--primary);"></i>
+                    <h3 style="margin:0; color: white;">eConsent Console</h3>
+                </a>
+
+            </div>
+
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <div id="viewToggle" class="glass-panel"
+                    style="padding: 0.25rem; display: flex; border-radius: 999px; height: auto;">
+                    <button class="btn btn-sm active" id="btnProvider"
+                        style="padding: 0.5rem 1rem; border-radius: 999px; background: var(--primary); border: none; font-size: 0.8rem;">Provider
+                        View</button>
+                    <button class="btn btn-sm" id="btnPatient"
+                        style="padding: 0.5rem 1rem; border-radius: 999px; background: transparent; border: none; color: var(--text-muted); font-size: 0.8rem;">Patient
+                        View</button>
+                </div>
+                <div style="width: 1px; height: 24px; background: rgba(255,255,255,0.2);"></div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <img src="https://ui-avatars.com/api/?name=Dr+Chan&background=0D8ABC&color=fff"
+                        style="width: 32px; height: 32px; border-radius: 50%;">
+                    <span>Dr. Chan</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Provider View -->
+    <div id="providerView" class="container" style="padding-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+                <h1 style="font-size: 2rem;">Consent Dashboard</h1>
+                <p>Manage and monitor patient consent status for upcoming procedures.</p>
+            </div>
+            <button class="btn btn-primary" onclick="initiateNewConsent()"><i class="fa-solid fa-plus"></i> New Consent
+                Request</button>
+        </div>
+
+        <div class="console-grid">
+            <div class="console-card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <div>
+                        <h3 style="margin:0;">John Doe</h3>
+                        <p style="font-size: 0.9rem; margin:0;">DOB: 12/05/1980 • MRN: 483920</p>
+                    </div>
+                    <span class="status-badge status-pending" id="p1-status">Pending Signature</span>
+                </div>
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-stethoscope" style="color: var(--primary);"></i>
+                        <span>Regional Health Network</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">
+                        Sent: Today at 09:30 AM
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+                    <button class="btn btn-secondary" style="flex: 1; font-size: 0.8rem;"
+                        onclick="switchToPatientView()">View as Patient</button>
+                    <button class="btn btn-secondary" style="flex: 1; font-size: 0.8rem;"><i
+                            class="fa-solid fa-envelope"></i> Resend</button>
+                </div>
+            </div>
+
+            <div class="console-card" style="opacity: 0.7;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <div>
+                        <h3 style="margin:0;">Sarah Smith</h3>
+                        <p style="font-size: 0.9rem; margin:0;">DOB: 03/22/1975 • MRN: 102938</p>
+                    </div>
+                    <span class="status-badge status-uploaded">Uploaded to EMR</span>
+                </div>
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-stethoscope" style="color: var(--primary);"></i>
+                        <span>AFib Ablation</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">
+                        Completed: Yesterday
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <button class="btn btn-secondary" style="width: 100%; font-size: 0.8rem;" disabled>Archived</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient View (Hidden by default) -->
+    <div id="patientView" style="display: none;">
+        <div class="sidebar">
+            <h4 style="margin-bottom: 2rem; color: var(--primary);">Consent Progress</h4>
+
+            <div class="step-item completed">
+                <div class="step-icon"><i class="fa-solid fa-check"></i></div>
+                <div>Patient Identity</div>
+            </div>
+
+            <div class="step-item active" id="step1-nav">
+                <div class="step-icon">1</div>
+                <div>Procedure Information</div>
+            </div>
+
+            <div class="step-item" id="step2-nav">
+                <div class="step-icon">2</div>
+                <div>Risks & Benefits</div>
+            </div>
+
+            <div class="step-item" id="step3-nav">
+                <div class="step-icon">3</div>
+                <div>Sign</div>
+            </div>
+
+            <div style="margin-top: auto; padding-top: 2rem; border-top: 1px solid var(--glass-border);">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+                    <img src="https://ui-avatars.com/api/?name=Dr+Chan&background=0D8ABC&color=fff"
+                        style="width: 40px; height: 40px; border-radius: 50%;">
+                    <div>
+                        <div style="font-weight: 600;">Dr. William Chan</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Electrophysiologist</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="width: 100%; font-size: 0.9rem;"><i
+                        class="fa-solid fa-video"></i> Request Video Call</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Step 1: Info -->
+            <div id="step1" class="animate-in">
+                <h1 style="margin-bottom: 1rem;">Catheter Ablation Procedure</h1>
+                <p style="font-size: 1.2rem; margin-bottom: 2rem;">Please review the details of your upcoming procedure.
+                </p>
+
+                <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+                    <div style="display: flex; gap: 2rem;">
+                        <div style="flex: 1;">
+                            <h3 style="color: var(--primary);">What is it?</h3>
+                            <p>Catheter ablation is a procedure that uses radiofrequency energy (similar to microwave
+                                heat) to destroy a small area of heart tissue that is causing rapid and irregular
+                                heartbeats. Destroying this tissue helps restore your heart's regular rhythm.</p>
+
+                            <h3 style="color: var(--primary); margin-top: 2rem;">Why is it done?</h3>
+                            <p>It is used to treat arrhythmias (heart rhythm problems) that cannot be controlled by
+                                medication, or if you cannot tolerate the medication. It is effective for Atrial
+                                Fibrillation (AFib), Atrial Flutter, and SVT.</p>
+                        </div>
+                        <div
+                            style="width: 300px; height: 200px; background: rgba(0,0,0,0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-heart-pulse" style="font-size: 4rem; opacity: 0.5;"></i>
+                            <!-- Placeholder for an actual diagram -->
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: right;">
+                    <button class="btn btn-primary" onclick="goToStep(2)">Continue to Risks <i
+                            class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Step 2: Risks -->
+            <div id="step2" style="display: none;" class="animate-in">
+                <h1 style="margin-bottom: 1rem;">Understand the Risks</h1>
+                <p style="font-size: 1.2rem; margin-bottom: 2rem;">Like all medical procedures, catheter ablation
+                    carries some risks. Please read carefully.</p>
+
+                <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem; border-color: var(--warning);">
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: center;">
+                        <i class="fa-solid fa-triangle-exclamation"
+                            style="color: var(--warning); font-size: 1.5rem;"></i>
+                        <h3 style="margin: 0; color: white;">Important Safety Information</h3>
+                    </div>
+
+                    <div class="grid grid-2">
+                        <div>
+                            <h4 style="color: var(--text-muted);">Common Risks</h4>
+                            <ul style="color: var(--text-main); margin-left: 1.5rem; margin-bottom: 1rem;">
+                                <li>Bruising or swelling at the catheter insertion site (groin).</li>
+                                <li>Mild chest discomfort or achiness.</li>
+                                <li>Skipped heartbeats (temporarily).</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 style="color: var(--text-muted);">Serious Risks (Rare)</h4>
+                            <ul style="color: var(--text-main); margin-left: 1.5rem;">
+                                <li>Bleeding or infection at insertion site.</li>
+                                <li>Blood vessels damage.</li>
+                                <li>Heart electrical system damage (may require pacemaker).</li>
+                                <li>Blood clots (stroke or lung issues).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div
+                        style="margin-top: 1rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3);">
+                        <h4 style="color: var(--danger);">Very Rare Complications</h4>
+                        <p style="font-size: 0.9rem; margin: 0;">Esophageal injury, cardiac tamponade (fluid around
+                            heart), or death (<1%).< /p>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between;">
+                    <button class="btn btn-secondary" onclick="goToStep(1)"><i class="fa-solid fa-arrow-left"></i>
+                        Back</button>
+                    <button class="btn btn-primary" onclick="goToStep(3)">I Understand, Proceed to Sign <i
+                            class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Step 3: Sign -->
+            <div id="step3" style="display: none;" class="animate-in">
+                <h1 style="margin-bottom: 1rem;">Review & Sign</h1>
+                <p style="font-size: 1.2rem; margin-bottom: 2rem;">Please sign below to provide e-consent. This document
+                    is powered by DocuSign.</p>
+
+                <div class="doc-preview">
+                    <div class="doc-header">
+                        <img src="https://via.placeholder.com/50" alt="Logo" style="height: 40px; margin-bottom: 10px;">
+                        <!-- Branding Placeholder -->
+                        <h2>Regional Health Network</h2>
+                        <h3>INFORMED CONSENT FOR CATHETER ABLATION</h3>
+                    </div>
+
+                    <p><strong>Patient Name:</strong> John Doe</p>
+                    <p><strong>Date of Birth:</strong> 12/05/1980</p>
+                    <p><strong>Procedure:</strong> Catheter Ablation for Atrial Fibrillation</p>
+
+                    <div style="margin: 2rem 0;">
+                        <p>I simply authorize Dr. William Chan and such assistants as may be selected to perform the
+                            procedure identified above.</p>
+                        <p>I have explained the nature, purpose, benefits, risks, and alternatives to the proposed
+                            procedure to the patient or authorized representative. I have answered all questions asked
+                            and I believe the patient/representative understands the information.</p>
+                    </div>
+
+                    <div style="margin-top: 3rem;">
+                        <p><strong>Patient Signature:</strong></p>
+                        <div class="signature-box" id="sigBox" onclick="openSignModal()">
+                            <div id="sigPlaceholder" style="color: #666; font-style: italic;">Tap to Sign</div>
+                            <img id="sigImage" src="" style="display: none; max-height: 80px;">
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.8rem; color: #666;">
+                            <span>DocuSign Envelope ID: 9283-KAJS-2938</span>
+                            <span>Date: <span id="currentDate">--</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    style="display: flex; justify-content: space-between; margin-top: 2rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+                    <button class="btn btn-secondary" onclick="goToStep(2)"><i class="fa-solid fa-arrow-left"></i>
+                        Review Risks</button>
+                    <button class="btn btn-success" id="finishBtn" disabled
+                        style="background: var(--success); opacity: 0.5; cursor: not-allowed;" onclick="uploadToEMR()">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Upload to EMR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Modal -->
+    <div class="sign-overlay" id="signModal">
+        <div class="glass-panel"
+            style="background: white; width: 500px; padding: 2rem; color: black; border-radius: 8px;">
+            <h2 style="color: #333; margin-bottom: 1rem;">Adopt Your Signature</h2>
+            <div style="padding: 1rem; background: #eee; border-radius: 4px; margin-bottom: 1rem;">
+                <p style="font-family: 'Dancing Script', cursive; font-size: 2rem; color: black;">John Doe</p>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.9rem;">
+                <label><input type="radio" name="sigStyle" checked> Style 1</label>
+                <label><input type="radio" name="sigStyle"> Style 2</label>
+                <label><input type="radio" name="sigStyle"> Draw</label>
+            </div>
+            <p style="font-size: 0.8rem; color: #666; margin-bottom: 2rem;">By clicking Adopt and Sign, I agree that the
+                signature and initials will be the electronic representation of my signature and initials for all
+                purposes when I (or my agent) use them on documents, including legally binding contracts.</p>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                <button class="btn btn-secondary" style="background: #ccc; border: none; color: #333;"
+                    onclick="closeSignModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmSign()">Adopt and Sign</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="toast"
+        style="position: fixed; top: 100px; right: 20px; background: white; color: black; padding: 1rem 2rem; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transform: translateX(200%); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 2000; display: flex; align-items: center; gap: 1rem;">
+        <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 1.5rem;"></i>
+        <div>
+            <h4 style="margin: 0; color: #333;" id="toastTitle">Success</h4>
+            <p style="margin: 0; font-size: 0.9rem; color: #666;" id="toastMsg">Action completed.</p>
+        </div>
+    </div>
+
+    <script>
+        // Init
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString();
+
+        // View Toggling
+        const providerView = document.getElementById('providerView');
+        const patientView = document.getElementById('patientView');
+        const btnProvider = document.getElementById('btnProvider');
+        const btnPatient = document.getElementById('btnPatient');
+
+        function setView(view) {
+            if (view === 'provider') {
+                providerView.style.display = 'block';
+                patientView.style.display = 'none';
+                btnProvider.classList.add('active');
+                btnProvider.style.background = 'var(--primary)';
+                btnProvider.style.color = 'white';
+                btnPatient.classList.remove('active');
+                btnPatient.style.background = 'transparent';
+                btnPatient.style.color = 'var(--text-muted)';
+            } else {
+                providerView.style.display = 'none';
+                patientView.style.display = 'block';
+                btnPatient.classList.add('active');
+                btnPatient.style.background = 'var(--primary)';
+                btnPatient.style.color = 'white';
+                btnProvider.classList.remove('active');
+                btnProvider.style.background = 'transparent';
+                btnProvider.style.color = 'var(--text-muted)';
+            }
+        }
+
+        btnProvider.addEventListener('click', () => setView('provider'));
+        btnPatient.addEventListener('click', () => setView('patient'));
+
+        function switchToPatientView() {
+            setView('patient');
+        }
+
+        function initiateNewConsent() {
+            showToast('New Request', 'Consent request sent to patient email.');
+            // Add a pending item to the list visually if we wanted to go further
+        }
+
+        // Stepper Logic
+        function goToStep(step) {
+            document.querySelectorAll('.main-content > div').forEach(div => div.style.display = 'none');
+            document.getElementById('step' + step).style.display = 'block';
+
+            // Update sidebar
+            document.querySelectorAll('.step-item').forEach(el => el.classList.remove('active'));
+            if (step > 1) document.getElementById('step' + (step - 1) + '-nav').classList.add('completed');
+            document.getElementById('step' + step + '-nav').classList.add('active');
+
+            window.scrollTo(0, 0);
+        }
+
+        // Signing Logic
+        function openSignModal() {
+            document.getElementById('signModal').style.display = 'flex';
+        }
+
+        function closeSignModal() {
+            document.getElementById('signModal').style.display = 'none';
+        }
+
+        function confirmSign() {
+            closeSignModal();
+            const box = document.getElementById('sigBox');
+            const placeholder = document.getElementById('sigPlaceholder');
+
+            box.classList.add('signed');
+            placeholder.innerText = "Signed by John Doe";
+            placeholder.style.fontFamily = "'Dancing Script', cursive";
+            placeholder.style.fontSize = "2rem";
+            placeholder.style.color = "black";
+            placeholder.style.fontStyle = "normal";
+
+            // Enable finish button
+            const btn = document.getElementById('finishBtn');
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+
+            // Update provider status (simulated)
+            document.getElementById('p1-status').className = 'status-badge status-signed';
+            document.getElementById('p1-status').innerText = 'Signed';
+
+            showToast('Signed', 'Document signed successfully via DocuSign.');
+        }
+
+        function uploadToEMR() {
+            const btn = document.getElementById('finishBtn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
+
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Uploaded';
+                btn.classList.remove('btn-success');
+                btn.style.background = 'var(--primary)';
+
+                document.getElementById('p1-status').className = 'status-badge status-uploaded';
+                document.getElementById('p1-status').innerText = 'Uploaded to EMR';
+
+                showToast('Uploaded', 'Consent form synced to Epic EMR.');
+
+                // Check if we came from the patient portal flow
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('from') === 'patient') {
+                    // Return to patient portal with consent completed
+                    setTimeout(() => {
+                        window.location.href = 'patient.html?id=demo_123&consent=complete';
+                    }, 2000);
+                } else {
+                    // Return to console after short delay
+                    setTimeout(() => setView('provider'), 2000);
+                }
+            }, 1500);
+        }
+
+        function showToast(title, msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMsg').innerText = msg;
+            t.style.transform = 'translateX(0)';
+            setTimeout(() => {
+                t.style.transform = 'translateX(200%)';
+            }, 3000);
+        }
+
+        // Add Google Font for signature
+        const link = document.createElement('link');
+        link.href = 'https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap';
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+    </script>
+</body>
+
+</html>

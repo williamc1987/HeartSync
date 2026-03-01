@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heartsync - Advanced Procedure Coordinator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="glass-header">
+        <div class="container"
+            style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-heart-pulse" style="font-size: 1.5rem; color: var(--primary);"></i>
+                <h3
+                    style="margin:0; background: linear-gradient(to right, white, var(--text-muted)); -webkit-background-clip: text; background-clip: text; color: transparent;">
+                    HeartSync</h3>
+            </div>
+            <div>
+                <a href="presentation.html" class="btn btn-secondary"
+                    style="margin-right: 1rem; text-decoration: none;">View Proposal</a>
+                <button class="btn btn-secondary">Contact Support</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container"
+        style="min-height: 80vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+
+        <div class="animate-in" style="margin-bottom: 4rem;">
+            <h1 style="font-size: 4rem; margin-bottom: 1rem;">Seamless Care Coordination</h1>
+            <p style="font-size: 1.5rem; max-width: 600px; margin: 0 auto;">The next generation of procedure booking for
+                Catheter Ablation. Connected, Intelligent, Patient-Centric.</p>
+        </div>
+
+        <div class="grid grid-2 animate-in" style="width: 100%; animation-delay: 0.2s;">
+
+            <!-- Physician Card -->
+            <a href="physician.html" style="text-decoration: none;">
+                <div class="glass-panel" style="padding: 2rem; height: 100%; transition: transform 0.3s;">
+                    <div
+                        style="background: rgba(79, 172, 254, 0.2); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fa-solid fa-user-doctor" style="font-size: 1.5rem; color: var(--primary);"></i>
+                    </div>
+                    <h2>Physician Portal</h2>
+                    <p>Manage availability, initiate patient journeys, and oversee procedure pipelines.</p>
+                    <div class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login as Physician</div>
+                </div>
+            </a>
+
+            <!-- Patient Card -->
+            <a href="patient.html?id=demo_123" style="text-decoration: none;">
+                <div class="glass-panel"
+                    style="padding: 2rem; height: 100%; transition: transform 0.3s; border-color: var(--primary);">
+                    <div
+                        style="background: rgba(112, 40, 228, 0.2); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fa-solid fa-user" style="font-size: 1.5rem; color: var(--secondary);"></i>
+                    </div>
+                    <h2>Patient Experience</h2>
+                    <p>Secure booking, dynamic education, and automated preparation guidance.</p>
+                    <div class="btn btn-primary"
+                        style="width: 100%; margin-top: 1rem; background: linear-gradient(135deg, var(--secondary), #a239ca);">
+                        Login as Patient</div>
+                </div>
+            </a>
+
+            <!-- Coordinator Card -->
+            <a href="coordinator.html" style="text-decoration: none;">
+                <div class="glass-panel" style="padding: 2rem; height: 100%; transition: transform 0.3s;">
+                    <div
+                        style="background: rgba(16, 185, 129, 0.2); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fa-solid fa-clipboard-check" style="font-size: 1.5rem; color: var(--success);"></i>
+                    </div>
+                    <h2>Coordinator Hub</h2>
+                    <p>Real-time oversight, AI-powered analytics, and communication central.</p>
+                    <div class="btn btn-primary"
+                        style="width: 100%; margin-top: 1rem; background: linear-gradient(135deg, var(--success), #059669);">
+                        Login as Staff</div>
+                </div>
+            </a>
+
+            <!-- Dashboard Card -->
+            <a href="dashboard.html" style="text-decoration: none;">
+                <div class="glass-panel" style="padding: 2rem; height: 100%; transition: transform 0.3s;">
+                    <div
+                        style="background: rgba(245, 158, 11, 0.2); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="fa-solid fa-chart-line" style="font-size: 1.5rem; color: var(--warning);"></i>
+                    </div>
+                    <h2>Live Dashboard</h2>
+                    <p>Real-time scheduling overview, activity feed, and operational metrics.</p>
+                    <div class="btn btn-primary"
+                        style="width: 100%; margin-top: 1rem; background: linear-gradient(135deg, var(--warning), #d97706);">
+                        View Dashboard</div>
+                </div>
+            </a>
+
+        </div>
+
+        <div style="margin-top: 5rem; opacity: 0.6; font-size: 0.9rem;">
+            <p>Secure Medical System Demo • v2.0 • HIPAA Compliant Design</p>
+            <p style="margin-top: 0.5rem; font-size: 0.8rem;">
+                Built by <a href="https://www.linkedin.com/" target="_blank"
+                    style="color: var(--primary); text-decoration: none; border-bottom: 1px dashed var(--primary); padding-bottom: 2px;">Dr.
+                    William Chan</a>
+            </p>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

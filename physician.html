@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physician Dashboard - HeartSync</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="glass-header">
+        <div class="container"
+            style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <a href="index.html" style="text-decoration:none; display:flex; align-items:center; gap:10px;">
+                    <i class="fa-solid fa-heart-pulse" style="font-size: 1.5rem; color: var(--primary);"></i>
+                    <h3
+                        style="margin:0; background: linear-gradient(to right, white, var(--text-muted)); -webkit-background-clip: text; color: transparent;">
+                        HeartSync MD</h3>
+                </a>
+            </div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div style="text-align: right;">
+                    <div style="font-weight: 600;">Dr. Sarah Chen, EP</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Cardiology Dept</div>
+                </div>
+                <div
+                    style="width: 40px; height: 40px; background: var(--primary-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                    SC</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="padding-top: 2rem;">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h1>Physician Dashboard</h1>
+            <button class="btn btn-primary" onclick="openInviteModal()"><i class="fa-solid fa-paper-plane"></i> Send
+                Booking Link</button>
+        </div>
+
+        <div class="grid grid-3">
+            <!-- Stats -->
+            <div class="glass-panel stat-card">
+                <div class="stat-value">12</div>
+                <div class="stat-label">Pending Bookings</div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-value">85%</div>
+                <div class="stat-label">Slot Utilization</div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-value">4.9</div>
+                <div class="stat-label">Patient Feedback</div>
+            </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top: 2rem; grid-template-columns: 2fr 1fr;">
+            <!-- Calendar Management -->
+            <div class="glass-panel" style="padding: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2>Availability Management</h2>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-secondary" style="padding: 0.5rem;" onclick="changeMonth(-1)"><i
+                                class="fa-solid fa-chevron-left"></i></button>
+                        <span id="currentMonth" style="font-weight: 600; padding: 0.5rem 1rem;">February 2026</span>
+                        <button class="btn btn-secondary" style="padding: 0.5rem;" onclick="changeMonth(1)"><i
+                                class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Calendar JS will inject here -->
+                </div>
+
+                <div id="slotEditor"
+                    style="margin-top: 2rem; display: none; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
+                    <h3>Edit Slots for <span id="selectedDateDisplay"></span></h3>
+                    <div id="slotsContainer" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                        <!-- Slots go here -->
+                    </div>
+                    <button class="btn btn-primary" onclick="addSlot()">Add Slot</button>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="glass-panel" style="padding: 2rem;">
+                <h2>Recent Patients</h2>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+
+                    <div
+                        style="display: flex; items: center; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--glass-border);">
+                        <div
+                            style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">John Doe</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Ablation • Pending Consent</div>
+                        </div>
+                        <div style="margin-left: auto; color: var(--warning);"><i class="fa-solid fa-clock"></i></div>
+                    </div>
+
+                    <div
+                        style="display: flex; items: center; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--glass-border);">
+                        <div
+                            style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">Jane Smith</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Ablation • Booked Feb 14</div>
+                        </div>
+                        <div style="margin-left: auto; color: var(--success);"><i class="fa-solid fa-check"></i></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal -->
+    <div id="inviteModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="glass-panel" style="width: 500px; padding: 2rem; background: #1e293b;">
+            <h2>Send Booking Invite</h2>
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem;">Patient Email / Phone</label>
+                <input type="text" placeholder="patient@example.com">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem;">Procedure Type</label>
+                <select id="procSelect">
+                    <option>Atrial Fibrillation Ablation</option>
+                    <option>SVT Ablation</option>
+                    <option>Atrial Flutter Ablation</option>
+                </select>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                <button class="btn btn-secondary"
+                    onclick="document.getElementById('inviteModal').style.display='none'">Cancel</button>
+                <button class="btn btn-primary" onclick="sendInvite()">Send Link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Slot Modal -->
+    <div id="addSlotModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="glass-panel"
+            style="width: 600px; padding: 2rem; background: #1e293b; max-height: 90vh; overflow-y: auto;">
+            <h2>Add Available Slot</h2>
+            <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Configure a new procedure slot for <span
+                    id="slotModalDate" style="color: var(--primary);"></span></p>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Procedure Type</label>
+                <select id="slotProcedureType" style="width: 100%;">
+                    <option value="AFib Ablation">Atrial Fibrillation Ablation</option>
+                    <option value="SVT Ablation">SVT Ablation</option>
+                    <option value="Atrial Flutter">Atrial Flutter Ablation</option>
+                    <option value="VT Ablation">Ventricular Tachycardia Ablation</option>
+                    <option value="PVI">Pulmonary Vein Isolation</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Expected Duration</label>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem;">
+                    <button class="duration-btn" onclick="selectDuration(60)"
+                        style="padding: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        1 hr
+                    </button>
+                    <button class="duration-btn" onclick="selectDuration(90)"
+                        style="padding: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        1.5 hrs
+                    </button>
+                    <button class="duration-btn" onclick="selectDuration(120)"
+                        style="padding: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        2 hrs
+                    </button>
+                    <button class="duration-btn" onclick="selectDuration(180)"
+                        style="padding: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                        3 hrs
+                    </button>
+                </div>
+                <input type="number" id="customDuration" placeholder="Or enter custom minutes"
+                    style="margin-top: 0.5rem; width: 100%;" min="15" step="15">
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Start Time</label>
+                <input type="time" id="slotStartTime" style="width: 100%;" value="09:00">
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" id="addMultipleSlots" style="width: auto;">
+                    <span>Add multiple slots with same settings</span>
+                </label>
+            </div>
+
+            <div id="multiSlotContainer"
+                style="display: none; margin-bottom: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Number of Slots</label>
+                <input type="number" id="numberOfSlots" min="1" max="10" value="3"
+                    style="width: 100%; margin-bottom: 1rem;">
+                <p style="font-size: 0.85rem; color: var(--text-muted);">This will create slots back-to-back based on
+                    the duration.</p>
+            </div>
+
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: rgba(79, 172, 254, 0.1); border-radius: 8px; margin-bottom: 1.5rem;">
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Preview</div>
+                    <div id="slotPreview" style="font-weight: 600; color: var(--primary);">Select duration and time
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                <button class="btn btn-secondary" onclick="closeAddSlotModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmAddSlot()"><i class="fa-solid fa-plus"></i> Add
+                    Slot(s)</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Inline script for Physician Specific Logic
+        let currentDate = new Date();
+        let selectedDateKey = null;
+        let selectedDuration = 60; // default 1 hour
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            document.getElementById('currentMonth').innerText = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+
+            // Header
+            ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => {
+                const el = document.createElement('div');
+                el.style.textAlign = 'center';
+                el.style.color = 'var(--text-muted)';
+                el.style.fontWeight = 'bold';
+                el.innerText = d;
+                grid.appendChild(el);
+            });
+
+            const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
+            const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.appendChild(document.createElement('div'));
+            }
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const day = document.createElement('div');
+                day.className = 'calendar-day';
+                day.innerText = i;
+
+                // Mock check availability
+                const dateKey = `${currentDate.getFullYear()}-${(currentDate.getMonth() + 1).toString().padStart(2, '0')}-${i.toString().padStart(2, '0')}`;
+
+                const av = JSON.parse(localStorage.getItem('availability')) || {};
+                if (av[dateKey]) {
+                    day.style.border = '1px solid var(--primary)';
+                    day.style.color = 'var(--primary)';
+                }
+
+                day.onclick = () => selectDate(dateKey, day);
+                grid.appendChild(day);
+            }
+        }
+
+        function selectDate(dateKey, el) {
+            document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('slotEditor').style.display = 'block';
+            document.getElementById('selectedDateDisplay').innerText = dateKey;
+            selectedDateKey = dateKey;
+
+            // Render slots
+            const container = document.getElementById('slotsContainer');
+            container.innerHTML = '';
+            const av = JSON.parse(localStorage.getItem('availability')) || {};
+            const slots = av[dateKey] || [];
+
+            slots.forEach((slotData, index) => {
+                const chip = document.createElement('div');
+                chip.style.padding = '8px 15px';
+                chip.style.background = 'rgba(79, 172, 254, 0.2)';
+                chip.style.border = '1px solid var(--primary)';
+                chip.style.borderRadius = '20px';
+                chip.style.fontSize = '0.9rem';
+                chip.style.display = 'flex';
+                chip.style.alignItems = 'center';
+                chip.style.gap = '10px';
+
+                const slotInfo = typeof slotData === 'string' ? slotData : `${slotData.time} - ${slotData.type} (${slotData.duration}min)`;
+                chip.innerHTML = `
+                    <span>${slotInfo}</span>
+                    <i class="fa-solid fa-times" style="cursor: pointer; opacity: 0.7;" onclick="removeSlot('${dateKey}', ${index})"></i>
+                `;
+                container.appendChild(chip);
+            });
+
+            if (slots.length === 0) container.innerHTML = '<span style="color:var(--text-muted)">No slots available</span>';
+        }
+
+        function removeSlot(dateKey, index) {
+            const av = JSON.parse(localStorage.getItem('availability')) || {};
+            if (av[dateKey]) {
+                av[dateKey].splice(index, 1);
+                if (av[dateKey].length === 0) delete av[dateKey];
+                localStorage.setItem('availability', JSON.stringify(av));
+                renderCalendar();
+                if (selectedDateKey === dateKey) {
+                    selectDate(dateKey, document.querySelector('.calendar-day.selected'));
+                }
+            }
+        }
+
+        function addSlot() {
+            if (!selectedDateKey) {
+                alert('Please select a date first');
+                return;
+            }
+            document.getElementById('slotModalDate').innerText = selectedDateKey;
+            document.getElementById('addSlotModal').style.display = 'flex';
+            updatePreview();
+        }
+
+        function closeAddSlotModal() {
+            document.getElementById('addSlotModal').style.display = 'none';
+            // Reset form
+            document.getElementById('slotProcedureType').selectedIndex = 0;
+            document.getElementById('customDuration').value = '';
+            document.getElementById('slotStartTime').value = '09:00';
+            document.getElementById('addMultipleSlots').checked = false;
+            document.getElementById('multiSlotContainer').style.display = 'none';
+            selectedDuration = 60;
+            clearDurationSelection();
+        }
+
+        function selectDuration(minutes) {
+            selectedDuration = minutes;
+            document.getElementById('customDuration').value = '';
+
+            // Visual feedback
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                btn.style.background = 'rgba(255,255,255,0.05)';
+                btn.style.borderColor = 'var(--glass-border)';
+            });
+            event.target.style.background = 'rgba(79, 172, 254, 0.2)';
+            event.target.style.borderColor = 'var(--primary)';
+
+            updatePreview();
+        }
+
+        function clearDurationSelection() {
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                btn.style.background = 'rgba(255,255,255,0.05)';
+                btn.style.borderColor = 'var(--glass-border)';
+            });
+        }
+
+        // Update preview when custom duration is entered
+        document.addEventListener('DOMContentLoaded', () => {
+            const customDurationInput = document.getElementById('customDuration');
+            const startTimeInput = document.getElementById('slotStartTime');
+            const multiSlotsCheckbox = document.getElementById('addMultipleSlots');
+
+            if (customDurationInput) {
+                customDurationInput.addEventListener('input', (e) => {
+                    if (e.target.value) {
+                        selectedDuration = parseInt(e.target.value);
+                        clearDurationSelection();
+                        updatePreview();
+                    }
+                });
+            }
+
+            if (startTimeInput) {
+                startTimeInput.addEventListener('change', updatePreview);
+            }
+
+            if (multiSlotsCheckbox) {
+                multiSlotsCheckbox.addEventListener('change', (e) => {
+                    document.getElementById('multiSlotContainer').style.display = e.target.checked ? 'block' : 'none';
+                    updatePreview();
+                });
+            }
+
+            const numSlotsInput = document.getElementById('numberOfSlots');
+            if (numSlotsInput) {
+                numSlotsInput.addEventListener('input', updatePreview);
+            }
+        });
+
+        function updatePreview() {
+            const startTime = document.getElementById('slotStartTime')?.value || '09:00';
+            const procedureType = document.getElementById('slotProcedureType')?.value || 'AFib Ablation';
+            const multiSlots = document.getElementById('addMultipleSlots')?.checked;
+            const numSlots = parseInt(document.getElementById('numberOfSlots')?.value || 1);
+
+            if (!selectedDuration || !startTime) {
+                document.getElementById('slotPreview').innerText = 'Select duration and time';
+                return;
+            }
+
+            const [hours, minutes] = startTime.split(':').map(Number);
+            const endMinutes = hours * 60 + minutes + selectedDuration;
+            const endHours = Math.floor(endMinutes / 60) % 24;
+            const endMins = endMinutes % 60;
+            const endTime = `${endHours.toString().padStart(2, '0')}:${endMins.toString().padStart(2, '0')}`;
+
+            if (multiSlots && numSlots > 1) {
+                const totalMinutes = selectedDuration * numSlots;
+                const totalHours = Math.floor(totalMinutes / 60);
+                const totalMins = totalMinutes % 60;
+                const finalEndMinutes = hours * 60 + minutes + totalMinutes;
+                const finalEndHours = Math.floor(finalEndMinutes / 60) % 24;
+                const finalEndMins = finalEndMinutes % 60;
+                const finalEndTime = `${finalEndHours.toString().padStart(2, '0')}:${finalEndMins.toString().padStart(2, '0')}`;
+
+                document.getElementById('slotPreview').innerHTML = `${numSlots} slots: ${startTime} - ${finalEndTime} (${selectedDuration}min each)`;
+            } else {
+                document.getElementById('slotPreview').innerHTML = `${startTime} - ${endTime} (${selectedDuration} min)`;
+            }
+        }
+
+        function confirmAddSlot() {
+            const procedureType = document.getElementById('slotProcedureType').value;
+            const startTime = document.getElementById('slotStartTime').value;
+            const multiSlots = document.getElementById('addMultipleSlots').checked;
+            const numSlots = multiSlots ? parseInt(document.getElementById('numberOfSlots').value) : 1;
+
+            if (!selectedDuration || !startTime) {
+                alert('Please select duration and start time');
+                return;
+            }
+
+            const av = JSON.parse(localStorage.getItem('availability')) || {};
+            if (!av[selectedDateKey]) av[selectedDateKey] = [];
+
+            // Add slot(s)
+            const [hours, minutes] = startTime.split(':').map(Number);
+
+            for (let i = 0; i < numSlots; i++) {
+                const slotStartMinutes = hours * 60 + minutes + (i * selectedDuration);
+                const slotStartHours = Math.floor(slotStartMinutes / 60) % 24;
+                const slotStartMins = slotStartMinutes % 60;
+                const slotStartTime = `${slotStartHours.toString().padStart(2, '0')}:${slotStartMins.toString().padStart(2, '0')}`;
+
+                const slotEndMinutes = slotStartMinutes + selectedDuration;
+                const slotEndHours = Math.floor(slotEndMinutes / 60) % 24;
+                const slotEndMins = slotEndMinutes % 60;
+                const slotEndTime = `${slotEndHours.toString().padStart(2, '0')}:${slotEndMins.toString().padStart(2, '0')}`;
+
+                av[selectedDateKey].push({
+                    time: `${slotStartTime}-${slotEndTime}`,
+                    type: procedureType,
+                    duration: selectedDuration
+                });
+            }
+
+            localStorage.setItem('availability', JSON.stringify(av));
+            renderCalendar();
+
+            // Refresh the slot display
+            const selectedDay = document.querySelector('.calendar-day.selected');
+            if (selectedDay) {
+                selectDate(selectedDateKey, selectedDay);
+            }
+
+            closeAddSlotModal();
+        }
+
+        function openInviteModal() {
+            document.getElementById('inviteModal').style.display = 'flex';
+        }
+
+        function sendInvite() {
+            const btn = document.querySelector('#inviteModal .btn-primary');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Sending...';
+            setTimeout(() => {
+                btn.innerHTML = 'Link Sent!';
+                setTimeout(() => {
+                    document.getElementById('inviteModal').style.display = 'none';
+                    btn.innerHTML = 'Send Link';
+                    alert("Magic Link sent to patient!");
+                }, 1000);
+            }, 1000);
+        }
+
+        renderCalendar();
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+    </script>
+</body>
+
+</html>

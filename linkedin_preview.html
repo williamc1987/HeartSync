@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Post Preview</title>
+    <style>
+        body {
+            font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
+            background-color: #f3f2ef;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            color: rgba(0, 0, 0, 0.9);
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0dfdc;
+            width: 100%;
+            max-width: 555px;
+            padding: 0;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            padding: 12px 16px 0;
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #0a66c2;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            margin-right: 12px;
+        }
+
+        .info h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+            color: rgba(0, 0, 0, 0.9);
+        }
+
+        .info p {
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.6);
+            margin: 2px 0;
+        }
+
+        .content {
+            padding: 0 16px;
+            font-size: 14px;
+            line-height: 1.4;
+            color: rgba(0, 0, 0, 0.9);
+            white-space: pre-wrap;
+        }
+
+        .media {
+            margin-top: 8px;
+            width: 100%;
+            background: #000;
+        }
+
+        .media video {
+            width: 100%;
+            display: block;
+        }
+
+        .actions {
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #e0dfdc;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            padding: 10px 8px;
+            color: rgba(0, 0, 0, 0.6);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .action-btn:hover {
+            background-color: rgba(0, 0, 0, 0.08);
+        }
+
+        .action-btn i {
+            margin-right: 8px;
+            font-style: normal;
+        }
+
+        .hashtag {
+            color: #0a66c2;
+            font-weight: 600;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="post-card">
+        <div class="header">
+            <div class="avatar">WC</div>
+            <div class="info">
+                <h3>William Chan</h3>
+                <p>Physician Builder | Digital Health Innovator</p>
+                <p>1h • <span style="font-size: 10px;">🌐</span></p>
+            </div>
+        </div>
+
+        <div class="content">
+            <p>🚀 <strong>The Future of Digital Health is "Vibe Coding"</strong></p>
+
+            <p>What if the people who treat patients were the ones building the tools to manage them?</p>
+
+            <p>I’m excited to share a project I’ve been working on: <strong>HeartSync</strong>.</p>
+
+            <p>It’s a comprehensive Operating System for Modern Cardiology, built to streamline everything from patient
+                intake to coordinator scheduling.</p>
+
+            <p>But here’s the kicker: <strong>I built this using "Vibe Coding".</strong></p>
+
+            <p>🤔 <strong>What is Vibe Coding?</strong><br>
+                It’s the shift from "How do I write this function?" to "How do I solve this problem?". By leveraging
+                modern AI engineering tools, physicians and domain experts can now go from <i>idea</i> to <i>deployed
+                    product</i> without needing a CS degree.</p>
+
+            <p>We are entering an era where <strong>Engineering is in the hands of the Physicians.</strong></p>
+
+            <p>🎥 <strong>Watch the Demo Below</strong><br>
+                You'll see the Coordinator Hub, Physician Dashboard, and our anxiety-reducing Patient Experience.</p>
+
+            <p>🩺 <strong>Why This Matters</strong><br>
+                When clinicians become the architects, we get tools that actually save time and prioritize patient care.
+            </p>
+
+            <p>💡 <strong>Join the Movement</strong><br>
+                Drop a comment or DM me "VIBE" to learn how to start vibecoding your ideas today. Let’s build the future
+                of healthcare, together. 💙</p>
+
+            <p>
+                <a href="#" class="hashtag">#HealthTech</a>
+                <a href="#" class="hashtag">#VibeCoding</a>
+                <a href="#" class="hashtag">#DigitalHealth</a>
+                <a href="#" class="hashtag">#Cardiology</a>
+                <a href="#" class="hashtag">#PhysicianInnovator</a>
+            </p>
+        </div>
+
+        <div class="media">
+            <video controls autoplay loop muted>
+                <source src="heartsync_promo.webp" type="video/webp">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+
+        <div class="actions">
+            <div class="action-btn"><i>👍</i> Like</div>
+            <div class="action-btn"><i>💬</i> Comment</div>
+            <div class="action-btn"><i>🔁</i> Repost</div>
+            <div class="action-btn"><i>✈️</i> Send</div>
+        </div>
+    </div>
+
+</body>
+
+</html>

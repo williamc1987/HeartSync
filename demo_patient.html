@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Portal | Live Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #1a1a1a;
+        }
+
+        /* Mobile App Container */
+        .app-container {
+            width: 100%;
+            max-width: 390px;
+            height: 844px;
+            /* iPhone 13 height */
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50%;
+            height: 30px;
+            background: #333;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+            z-index: 100;
+        }
+
+        /* App Header */
+        .app-header {
+            background: var(--primary);
+            color: white;
+            padding: 3rem 1.5rem 1.5rem;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .app-logo {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-status {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Chat Area */
+        .chat-view {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: #f8f9fa;
+        }
+
+        .bubble {
+            max-width: 85%;
+            padding: 1rem;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bubble.ai {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .bubble.user {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Interactive Elements */
+        .option-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .chip {
+            background: rgba(10, 147, 150, 0.1);
+            color: var(--primary-dark);
+            border: 1px solid rgba(10, 147, 150, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .time-slot {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .time-slot:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .time-slot.selected {
+            background: #e6fffa;
+            border-color: var(--primary-dark);
+        }
+
+        /* Input Area (Fake) */
+        .input-area {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .fake-input {
+            flex: 1;
+            height: 40px;
+            background: #f0f2f5;
+            border-radius: 20px;
+            padding-left: 1rem;
+            display: flex;
+            align-items: center;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .mic-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <div class="notch"></div>
+        <div class="app-header">
+            <div class="app-logo"><span>🏥</span> HeartSync</div>
+            <div class="header-status">Welcome, William Chan</div>
+        </div>
+
+        <div class="chat-view" id="chatList">
+            <div class="bubble ai">
+                Hello William. I'm your HeartSync assistant. I see Dr. Smith has sent a referral for a
+                <strong>Catheter Ablation</strong>.
+            </div>
+            <div class="bubble ai">
+                Would you like to book this appointment now?
+                <div class="option-chips">
+                    <div class="chip" onclick="userReply('Yes, book now')">Yes, book now</div>
+                    <div class="chip" onclick="userReply('Not right now')">Remind me later</div>
+                    <div class="chip" onclick="userReply('Call me')">Request a call</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="fake-input">Type a message...</div>
+            <div class="mic-btn">🎤</div>
+        </div>
+    </div>
+
+    <script>
+        const chatList = document.getElementById('chatList');
+
+        function userReply(text) {
+            // 1. Add User Message
+            addBubble(text, 'user');
+
+            // 2. Remove old chips (optional visually, but keeps history clean)
+            const oldChips = document.querySelectorAll('.option-chips');
+            if (oldChips.length > 0) oldChips[oldChips.length - 1].style.display = 'none';
+
+            // 3. AI Logic Simulation
+            setTimeout(() => {
+                showTyping();
+            }, 600);
+        }
+
+        function addBubble(text, type) {
+            const div = document.createElement('div');
+            div.className = `bubble ${type}`;
+            div.innerHTML = text;
+            chatList.appendChild(div);
+            scrollBottom();
+        }
+
+        function scrollBottom() {
+            chatList.scrollTop = chatList.scrollHeight;
+        }
+
+        function showTyping() {
+            const id = 'typing-' + Date.now();
+            const div = document.createElement('div');
+            div.className = 'bubble ai';
+            div.id = id;
+            div.innerHTML = '...';
+            chatList.appendChild(div);
+            scrollBottom();
+
+            setTimeout(() => {
+                const el = document.getElementById(id);
+                el.remove();
+                nextStep();
+            }, 1500);
+        }
+
+        let step = 0;
+        function nextStep() {
+            step++;
+            if (step === 1) {
+                addBubble(`Great. Here are the next available times at <strong>Regional Medical Center</strong>:`, 'ai');
+                setTimeout(() => {
+                    const slotsHtml = `
+                        <div class="time-slot" onclick="confirmSlot('Tue, Oct 24 - 9:00 AM')">
+                            <div>
+                                <strong>Tuesday, Oct 24</strong><br>
+                                <span style="font-size:0.85rem; color:#666">09:00 AM - Lab 3</span>
+                            </div>
+                            <span>➤</span>
+                        </div>
+                        <div class="time-slot" onclick="confirmSlot('Tue, Oct 24 - 2:30 PM')">
+                            <div>
+                                <strong>Tuesday, Oct 24</strong><br>
+                                <span style="font-size:0.85rem; color:#666">02:30 PM - Lab 3</span>
+                            </div>
+                            <span>➤</span>
+                        </div>
+                        <div class="time-slot" onclick="confirmSlot('Wed, Oct 25 - 11:15 AM')">
+                            <div>
+                                <strong>Wednesday, Oct 25</strong><br>
+                                <span style="font-size:0.85rem; color:#666">11:15 AM - Lab 2</span>
+                            </div>
+                            <span>➤</span>
+                        </div>
+                    `;
+                    addBubble(slotsHtml, 'ai');
+                }, 800);
+            } else if (step === 2) {
+                addBubble(`Perfect. I have booked you for <strong>${selectedTime}</strong>.`, 'ai');
+                setTimeout(() => {
+                    addBubble(`Please remember: 
+                    <br>• Do not eat or drink 6 hours before.
+                    <br>• Arrive 15 minutes early at the Main Entrance.`, 'ai');
+
+                    setTimeout(() => {
+                        addBubble(`Would you like me to add this to your phone calendar?
+                         <div class="option-chips">
+                            <div class="chip" onclick="addToCalendar()">Add to Calendar</div>
+                            <div class="chip" onclick="emailDetails()">Email me details</div>
+                        </div>`, 'ai');
+                    }, 1500);
+                }, 1500);
+            }
+        }
+
+        function getEventDateTime() {
+            // Parse the selected time into a usable date
+            const timeMap = {
+                'Tue, Oct 24 - 9:00 AM': { start: '20251024T090000', end: '20251024T120000' },
+                'Tue, Oct 24 - 2:30 PM': { start: '20251024T143000', end: '20251024T173000' },
+                'Wed, Oct 25 - 11:15 AM': { start: '20251025T111500', end: '20251025T141500' }
+            };
+            return timeMap[selectedTime] || { start: '20251024T090000', end: '20251024T120000' };
+        }
+
+        function addToCalendar() {
+            const dt = getEventDateTime();
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//HeartSync//EN',
+                'BEGIN:VEVENT',
+                `DTSTART:${dt.start}`,
+                `DTEND:${dt.end}`,
+                'SUMMARY:Catheter Ablation - HeartSync',
+                'DESCRIPTION:Catheter Ablation procedure with Dr. Smith at Regional Medical Center.\n\nReminders:\n- Do not eat or drink 6 hours before.\n- Arrive 15 minutes early at the Main Entrance.',
+                'LOCATION:Regional Medical Center',
+                'STATUS:CONFIRMED',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'HeartSync_Ablation_Appointment.ics';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // Disable chips and show confirmation
+            disableLastChips();
+            addBubble('Add to Calendar', 'user');
+            setTimeout(() => {
+                showTypingThen(() => {
+                    addBubble('Done! The event has been downloaded to your calendar. 📅 You\'re all set, William. See you on <strong>' + selectedTime + '</strong>!', 'ai');
+                });
+            }, 400);
+        }
+
+        function emailDetails() {
+            const subject = encodeURIComponent('Your Catheter Ablation Appointment - HeartSync');
+            const body = encodeURIComponent(
+                `Hi William,\n\nHere are the details for your upcoming procedure:\n\n` +
+                `Procedure: Catheter Ablation\n` +
+                `Date & Time: ${selectedTime}\n` +
+                `Location: Regional Medical Center\n` +
+                `Physician: Dr. Smith\n\n` +
+                `Reminders:\n` +
+                `• Do not eat or drink 6 hours before.\n` +
+                `• Arrive 15 minutes early at the Main Entrance.\n\n` +
+                `If you have any questions, reply to this email or contact us through HeartSync.\n\n` +
+                `— HeartSync`
+            );
+            window.open(`mailto:?subject=${subject}&body=${body}`, '_self');
+
+            // Disable chips and show confirmation
+            disableLastChips();
+            addBubble('Email me details', 'user');
+            setTimeout(() => {
+                showTypingThen(() => {
+                    addBubble('Done! I\'ve opened your email client with all the appointment details. 📧 See you on <strong>' + selectedTime + '</strong>, William!', 'ai');
+                });
+            }, 400);
+        }
+
+        function disableLastChips() {
+            const allChips = document.querySelectorAll('.option-chips');
+            if (allChips.length > 0) {
+                const last = allChips[allChips.length - 1];
+                last.style.pointerEvents = 'none';
+                last.style.opacity = '0.5';
+            }
+        }
+
+        function showTypingThen(callback) {
+            const id = 'typing-' + Date.now();
+            const div = document.createElement('div');
+            div.className = 'bubble ai';
+            div.id = id;
+            div.innerHTML = '...';
+            chatList.appendChild(div);
+            scrollBottom();
+            setTimeout(() => {
+                document.getElementById(id).remove();
+                callback();
+            }, 1200);
+        }
+
+        let selectedTime = '';
+        function confirmSlot(time) {
+            selectedTime = time;
+            addBubble(`I'll take the slot on ${time}.`, 'user');
+
+            // Hide slots interactivity
+            const slots = document.querySelectorAll('.time-slot');
+            slots.forEach(s => {
+                s.style.pointerEvents = 'none';
+                s.style.opacity = '0.6';
+            });
+
+            setTimeout(showTyping, 600);
+        }
+
+    </script>
+</body>
+
+</html>
